@@ -1,0 +1,19 @@
+* {
+    font-family: 'Inter', sans-serif;
+}
+
+#settings-modal.show {
+    display: flex;
+}
+
+#saved-panel.open {
+    transform: translateX(0);
+}
+
+.day-card {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(59, 130, 246, 0.1));
+    border-radius: 1rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-left: 4px solid rgb(56, 189, 248);
+}

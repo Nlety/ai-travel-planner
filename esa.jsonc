@@ -1,0 +1,15 @@
+{
+    "name": "ai-travel-planner",
+    "routes": [
+        {
+            "path": "/api/travel-storage",
+            "function": "travel-storage"
+        }
+    ],
+    "functions": [
+        {
+            "name": "travel-storage",
+            "entry": "edge-functions/travel-storage.js"
+        }
+    ]
+}

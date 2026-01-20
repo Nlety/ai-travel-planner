@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 旅行规划师 - AI Travel Planner</title>
+    <meta name="description" content="AI驱动的智能旅行规划助手">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-sky-100 via-cyan-50 to-blue-100 font-sans">
+    <div id="app" class="min-h-screen flex flex-col">
+        <header class="px-6 py-4 backdrop-blur-sm bg-white/70 border-b border-sky-200/50 sticky top-0 z-50">
+            <div class="max-w-4xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-10 h-10 bg-gradient-to-br from-sky-400 to-blue-500 rounded-xl flex items-center justify-center shadow-lg shadow-sky-500/30">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1
+                            class="text-xl font-bold bg-gradient-to-r from-sky-600 to-blue-600 bg-clip-text text-transparent">
+                            AI 旅行规划师</h1>
+                        <p class="text-xs text-gray-500">AI Travel Planner</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button id="btn-saved"
+                        class="p-2 bg-white/80 hover:bg-white rounded-xl shadow-sm hover:shadow-md transition-all"
+                        title="已保存行程">
+                        <svg class="w-5 h-5 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                        </svg>
+                    </button>
+                    <button id="btn-settings"
+                        class="p-2 bg-white/80 hover:bg-white rounded-xl shadow-sm hover:shadow-md transition-all"
+                        title="设置">
+                        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-4xl mx-auto w-full p-6">
+            <div class="bg-white/80 backdrop-blur-sm rounded-3xl shadow-xl shadow-sky-200/50 p-6 mb-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">🌍 目的地</label>
+                        <input id="destination" type="text" placeholder="例如：日本东京、云南大理..."
+                            class="w-full px-4 py-2 bg-sky-50 border border-sky-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">📅 旅行天数</label>
+                        <select id="days"
+                            class="w-full px-4 py-2 bg-sky-50 border border-sky-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            <option value="3">3天</option>
+                            <option value="5" selected>5天</option>
+                            <option value="7">7天</option>
+                            <option value="10">10天</option>
+                            <option value="14">14天</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">💰 预算</label>
+                        <select id="budget"
+                            class="w-full px-4 py-2 bg-sky-50 border border-sky-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            <option value="budget">经济型</option>
+                            <option value="mid" selected>舒适型</option>
+                            <option value="luxury">豪华型</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">👥 人数</label>
+                        <select id="travelers"
+                            class="w-full px-4 py-2 bg-sky-50 border border-sky-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            <option value="solo">独自旅行</option>
+                            <option value="couple" selected>情侣/夫妻</option>
+                            <option value="family">家庭出游</option>
+                            <option value="friends">朋友结伴</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">🎯 偏好</label>
+                        <select id="style"
+                            class="w-full px-4 py-2 bg-sky-50 border border-sky-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            <option value="culture">文化历史</option>
+                            <option value="nature">自然风光</option>
+                            <option value="food">美食探索</option>
+                            <option value="relax">休闲度假</option>
+                            <option value="adventure">冒险刺激</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">✨ 特殊需求</label>
+                    <textarea id="requirements" placeholder="例如：想拍美照、有老人同行、对海鲜过敏..." rows="2"
+                        class="w-full px-4 py-2 bg-sky-50 border border-sky-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 resize-none"></textarea>
+                </div>
+                <button id="btn-generate"
+                    class="w-full py-3 bg-gradient-to-r from-sky-400 to-blue-500 text-white font-semibold rounded-xl shadow-lg shadow-sky-500/30 hover:shadow-xl transition-all flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                    </svg>
+                    生成旅行攻略
+                </button>
+            </div>
+
+            <div id="result-area" class="hidden">
+                <div class="bg-white/80 backdrop-blur-sm rounded-3xl shadow-xl shadow-sky-200/50 overflow-hidden">
+                    <div
+                        class="p-4 border-b border-sky-100 bg-gradient-to-r from-sky-50 to-blue-50 flex items-center justify-between">
+                        <h2 class="text-lg font-bold text-gray-800">🗺️ 您的专属旅行攻略</h2>
+                        <button id="btn-save"
+                            class="px-3 py-1.5 bg-sky-500 text-white text-sm rounded-lg hover:bg-sky-600 transition-all">💾
+                            保存</button>
+                    </div>
+                    <div id="plan-content" class="p-6 text-gray-700 leading-relaxed"></div>
+                </div>
+            </div>
+        </main>
+        <footer class="px-6 py-4 text-center text-sm text-gray-400">
+            <p>Powered by AI • 基于阿里云 ESA</p>
+        </footer>
+    </div>
+
+    <div id="examples-panel" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40">
+        <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl px-4 py-3 flex items-center gap-3">
+            <span class="text-sm text-gray-500 font-medium">热门:</span>
+            <button
+                class="example-btn px-3 py-1.5 bg-sky-50 text-sky-600 text-sm rounded-lg hover:bg-sky-100 transition-all"
+                data-example="japan">🗾 日本</button>
+            <button
+                class="example-btn px-3 py-1.5 bg-blue-50 text-blue-600 text-sm rounded-lg hover:bg-blue-100 transition-all"
+                data-example="yunnan">🏔️ 云南</button>
+            <button
+                class="example-btn px-3 py-1.5 bg-cyan-50 text-cyan-600 text-sm rounded-lg hover:bg-cyan-100 transition-all"
+                data-example="thailand">🏖️ 泰国</button>
+            <button
+                class="example-btn px-3 py-1.5 bg-indigo-50 text-indigo-600 text-sm rounded-lg hover:bg-indigo-100 transition-all"
+                data-example="europe">🏰 欧洲</button>
+        </div>
+    </div>
+
+    <div id="saved-panel"
+        class="fixed inset-y-0 right-0 w-80 bg-white border-l border-sky-200 transform translate-x-full transition-transform duration-300 z-50">
+        <div class="p-4 border-b border-sky-100 flex items-center justify-between">
+            <h3 class="font-semibold text-gray-700">已保存行程</h3><button id="btn-close-saved"
+                class="text-gray-400 hover:text-gray-600"><svg class="w-5 h-5" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg></button>
+        </div>
+        <div id="saved-list" class="p-4 space-y-3 overflow-y-auto max-h-[calc(100vh-80px)]"></div>
+    </div>
+    <div id="saved-overlay" class="fixed inset-0 bg-black/50 hidden z-40"></div>
+
+    <div id="settings-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-800">模型设置</h3><button id="btn-close-settings"
+                    class="text-gray-400 hover:text-gray-600"><svg class="w-5 h-5" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">API 地址</label><input id="api-url"
+                        type="text" placeholder="https://api.openai.com/v1"
+                        class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">API Key</label><input id="api-key"
+                        type="password" placeholder="sk-..."
+                        class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">模型名称</label><input id="model-name"
+                        type="text" placeholder="gpt-4"
+                        class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-gray-100 flex justify-end gap-3"><button id="btn-cancel-settings"
+                    class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-xl">取消</button><button
+                    id="btn-save-settings"
+                    class="px-4 py-2 bg-gradient-to-r from-sky-400 to-blue-500 text-white rounded-xl shadow-md hover:shadow-lg">保存配置</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed top-6 right-6 z-50 hidden">
+        <div class="bg-white rounded-xl shadow-2xl px-6 py-4 flex items-center gap-3">
+            <div id="toast-icon" class="w-8 h-8 rounded-full flex items-center justify-center"></div>
+            <div>
+                <p id="toast-title" class="font-semibold text-gray-800"></p>
+                <p id="toast-message" class="text-sm text-gray-500"></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/aiService.js"></script>
+    <script src="js/storageService.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
